@@ -9,7 +9,7 @@ const TABS = [
   { id: 'ejercicios', label: 'Ejercicios' },
 ]
 
-export default function AdminPanel({ data, setData, onClose }) {
+export default function AdminPanel({ password, data, onDataChange, onClose }) {
   const [activeTab, setActiveTab] = useState('clases')
 
   return (
@@ -32,9 +32,15 @@ export default function AdminPanel({ data, setData, onClose }) {
         ))}
       </div>
 
-      {activeTab === 'clases' && <ClassesTab data={data} setData={setData} />}
-      {activeTab === 'lecturas' && <ReadingsTab data={data} setData={setData} />}
-      {activeTab === 'ejercicios' && <ExercisesTab data={data} setData={setData} />}
+      {activeTab === 'clases' && (
+        <ClassesTab password={password} data={data} onDataChange={onDataChange} />
+      )}
+      {activeTab === 'lecturas' && (
+        <ReadingsTab password={password} data={data} onDataChange={onDataChange} />
+      )}
+      {activeTab === 'ejercicios' && (
+        <ExercisesTab password={password} data={data} onDataChange={onDataChange} />
+      )}
     </div>
   )
 }

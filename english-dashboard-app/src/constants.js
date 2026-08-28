@@ -1,7 +1,5 @@
-export const ADMIN_PASSWORD = 'marifer2025'
 export const MAX_CLASSES = 32
 export const MAX_STARS_PER_TYPE = 3
-export const LOCAL_STORAGE_KEY = 'englishDashboardData'
 
 export const STUDENTS = [
   {
@@ -47,13 +45,6 @@ export const EXERCISE_TYPES = [
   { value: 'speaking', label: 'Speaking practice' },
   { value: 'writing', label: 'Escritura' },
 ]
-
-export const emptyStudentData = () => ({ classes: [], readings: [], exercises: [] })
-
-export const defaultData = () => ({
-  hector: emptyStudentData(),
-  ricardo: emptyStudentData(),
-})
 
 export function calcTaskPoints(tasks) {
   return (tasks[0] ? 10 : -5) + (tasks[1] ? 10 : -5) + (tasks[2] ? 10 : -5)

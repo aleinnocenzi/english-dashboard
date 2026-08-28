@@ -1,12 +1,10 @@
 import { MAX_CLASSES, calcClassPoints } from '../constants'
 import StarsDisplay from './StarsDisplay'
 
-export default function Dashboard({ student, studentData }) {
-  const classes = studentData.classes || []
-  const readings = studentData.readings || []
-  const exercises = studentData.exercises || []
+export default function Dashboard({ student, classes, readings, exercises }) {
+  const studentClasses = classes.filter((cls) => cls.student === student.id)
 
-  const totalClasses = classes.length
+  const totalClasses = studentClasses.length
   const completedPercent = Math.round((totalClasses / MAX_CLASSES) * 100)
 
   let totalReading = 0
@@ -15,7 +13,7 @@ export default function Dashboard({ student, studentData }) {
   let totalVocabulary = 0
   let totalPoints = 0
 
-  classes.forEach((cls) => {
+  studentClasses.forEach((cls) => {
     totalReading += cls.readingStars || 0
     totalSpeaking += cls.speakingStars || 0
     totalGrammar += cls.grammarStars || 0
@@ -79,7 +77,7 @@ export default function Dashboard({ student, studentData }) {
                 (e) => e.reading === reading.reading && e.session === reading.session,
               )
               return (
-                <div className="reading-item" key={`${reading.reading}-${reading.session}`}>
+                <div className="reading-item" key={reading.id}>
                   <div className="reading-title">
                     Lectura {reading.reading} - Sesión {reading.session}: {reading.title}
                   </div>
@@ -87,8 +85,8 @@ export default function Dashboard({ student, studentData }) {
                   {relatedExercises.length > 0 && (
                     <div className="exercises-list">
                       <strong style={{ color: '#333' }}>Ejercicios:</strong>
-                      {relatedExercises.map((e, idx) => (
-                        <div className="exercise-item" key={idx}>
+                      {relatedExercises.map((e) => (
+                        <div className="exercise-item" key={e.id}>
                           <strong>{e.type}:</strong> {e.description.substring(0, 100)}...
                         </div>
                       ))}

@@ -1,17 +1,24 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 import { STUDENTS } from './constants'
-import { useDashboardData } from './useDashboardData'
+import { fetchAllData } from './api'
 import StudentSelector from './components/StudentSelector'
 import Dashboard from './components/Dashboard'
 import PasswordModal from './components/PasswordModal'
 import AdminPanel from './components/AdminPanel'
 
 function App() {
-  const [data, setData] = useDashboardData()
+  const [data, setData] = useState(null)
+  const [loadError, setLoadError] = useState(null)
   const [currentStudentId, setCurrentStudentId] = useState(null)
   const [showPasswordModal, setShowPasswordModal] = useState(false)
-  const [showAdminPanel, setShowAdminPanel] = useState(false)
+  const [adminPassword, setAdminPassword] = useState(null)
+
+  useEffect(() => {
+    fetchAllData()
+      .then(setData)
+      .catch((err) => setLoadError(err.message || 'No se pudo cargar la información'))
+  }, [])
 
   const currentStudent = STUDENTS.find((s) => s.id === currentStudentId)
 
@@ -25,8 +32,25 @@ function App() {
       <div className="container">
         <StudentSelector currentStudent={currentStudentId} onSelect={setCurrentStudentId} />
 
-        {currentStudent && (
-          <Dashboard student={currentStudent} studentData={data[currentStudent.id]} />
+        {loadError && (
+          <div className="card">
+            <p className="error">Error al cargar los datos: {loadError}</p>
+          </div>
+        )}
+
+        {!loadError && !data && (
+          <div className="card">
+            <p style={{ color: '#666', fontSize: '14px' }}>Cargando...</p>
+          </div>
+        )}
+
+        {data && currentStudent && (
+          <Dashboard
+            student={currentStudent}
+            classes={data.classes}
+            readings={data.readings}
+            exercises={data.exercises}
+          />
         )}
       </div>
 
@@ -36,16 +60,21 @@ function App() {
 
       {showPasswordModal && (
         <PasswordModal
-          onSuccess={() => {
+          onSuccess={(password) => {
+            setAdminPassword(password)
             setShowPasswordModal(false)
-            setShowAdminPanel(true)
           }}
           onClose={() => setShowPasswordModal(false)}
         />
       )}
 
-      {showAdminPanel && (
-        <AdminPanel data={data} setData={setData} onClose={() => setShowAdminPanel(false)} />
+      {adminPassword && data && (
+        <AdminPanel
+          password={adminPassword}
+          data={data}
+          onDataChange={setData}
+          onClose={() => setAdminPassword(null)}
+        />
       )}
     </>
   )

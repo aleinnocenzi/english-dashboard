@@ -1,17 +1,27 @@
 import { useState } from 'react'
-import { ADMIN_PASSWORD } from '../constants'
+import { checkPassword } from '../api'
 
 export default function PasswordModal({ onSuccess, onClose }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [checking, setChecking] = useState(false)
 
-  const checkPassword = () => {
-    if (password === ADMIN_PASSWORD) {
-      setPassword('')
-      setError('')
-      onSuccess()
-    } else {
-      setError('Contraseña incorrecta')
+  const handleCheck = async () => {
+    setChecking(true)
+    setError('')
+    try {
+      const valid = await checkPassword(password)
+      if (valid) {
+        const enteredPassword = password
+        setPassword('')
+        onSuccess(enteredPassword)
+      } else {
+        setError('Contraseña incorrecta')
+      }
+    } catch {
+      setError('Error de conexión, intenta de nuevo')
+    } finally {
+      setChecking(false)
     }
   }
 
@@ -32,13 +42,13 @@ export default function PasswordModal({ onSuccess, onClose }) {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') checkPassword()
+            if (e.key === 'Enter') handleCheck()
           }}
         />
         {error && <div className="error">{error}</div>}
         <div style={{ display: 'flex', gap: '10px', marginTop: '15px' }}>
-          <button type="button" style={{ flex: 1 }} onClick={checkPassword}>
-            Entrar
+          <button type="button" style={{ flex: 1 }} onClick={handleCheck} disabled={checking}>
+            {checking ? 'Verificando...' : 'Entrar'}
           </button>
           <button type="button" className="btn-secondary" style={{ flex: 1 }} onClick={handleClose}>
             Cancelar

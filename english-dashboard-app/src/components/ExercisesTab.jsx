@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { EXERCISE_TYPES } from '../constants'
+import { addExercise } from '../api'
 
 const emptyForm = { reading: '', session: '', type: 'comprehension', description: '' }
 
-export default function ExercisesTab({ data, setData }) {
+export default function ExercisesTab({ password, data, onDataChange }) {
   const [form, setForm] = useState(emptyForm)
   const [message, setMessage] = useState(null)
+  const [saving, setSaving] = useState(false)
 
-  const saveExercise = () => {
+  const saveExercise = async () => {
     const readingNum = parseInt(form.reading, 10)
     const sessionNum = parseInt(form.session, 10)
 
@@ -16,31 +18,28 @@ export default function ExercisesTab({ data, setData }) {
       return
     }
 
-    const exerciseData = {
-      reading: readingNum,
-      session: sessionNum,
-      type: form.type,
-      description: form.description,
-      date: new Date().toLocaleDateString('es-ES'),
-    }
-
-    setData((prev) => {
-      const next = { ...prev }
-      ;['hector', 'ricardo'].forEach((student) => {
-        next[student] = {
-          ...next[student],
-          exercises: [...next[student].exercises, exerciseData],
-        }
+    setSaving(true)
+    try {
+      const newExercise = await addExercise(password, {
+        reading: readingNum,
+        session: sessionNum,
+        type: form.type,
+        description: form.description,
       })
-      return next
-    })
 
-    setForm(emptyForm)
-    setMessage({ type: 'success', text: '✓ Ejercicio guardado' })
-    setTimeout(() => setMessage(null), 3000)
+      onDataChange((prev) => ({ ...prev, exercises: [...prev.exercises, newExercise] }))
+
+      setForm(emptyForm)
+      setMessage({ type: 'success', text: '✓ Ejercicio guardado' })
+      setTimeout(() => setMessage(null), 3000)
+    } catch {
+      setMessage({ type: 'error', text: 'Error al guardar. Intenta de nuevo.' })
+    } finally {
+      setSaving(false)
+    }
   }
 
-  const allExercises = [...data.hector.exercises].sort(
+  const allExercises = [...data.exercises].sort(
     (a, b) => a.reading - b.reading || a.session - b.session,
   )
 
@@ -93,7 +92,9 @@ export default function ExercisesTab({ data, setData }) {
         </div>
 
         <div className="button-row">
-          <button type="button" onClick={saveExercise}>Guardar Ejercicio</button>
+          <button type="button" onClick={saveExercise} disabled={saving}>
+            {saving ? 'Guardando...' : 'Guardar Ejercicio'}
+          </button>
         </div>
         {message && <div className={message.type}>{message.text}</div>}
       </div>
@@ -106,8 +107,8 @@ export default function ExercisesTab({ data, setData }) {
           {allExercises.length === 0 ? (
             <p style={{ color: '#999', fontSize: '13px' }}>Sin ejercicios guardados</p>
           ) : (
-            allExercises.map((exercise, idx) => (
-              <div className="data-item" key={idx}>
+            allExercises.map((exercise) => (
+              <div className="data-item" key={exercise.id}>
                 <div className="data-item-title">
                   L{exercise.reading}S{exercise.session} - {exercise.type}
                 </div>

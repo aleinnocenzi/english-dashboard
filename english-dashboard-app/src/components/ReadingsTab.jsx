@@ -1,12 +1,14 @@
 import { useState } from 'react'
+import { upsertReading } from '../api'
 
 const emptyForm = { reading: '', session: '', idioma: 'es', title: '', text: '' }
 
-export default function ReadingsTab({ data, setData }) {
+export default function ReadingsTab({ password, data, onDataChange }) {
   const [form, setForm] = useState(emptyForm)
   const [message, setMessage] = useState(null)
+  const [saving, setSaving] = useState(false)
 
-  const saveReading = () => {
+  const saveReading = async () => {
     const readingNum = parseInt(form.reading, 10)
     const sessionNum = parseInt(form.session, 10)
 
@@ -15,35 +17,36 @@ export default function ReadingsTab({ data, setData }) {
       return
     }
 
-    const readingData = {
-      reading: readingNum,
-      session: sessionNum,
-      title: form.title,
-      text: form.text,
-      idioma: form.idioma,
-    }
-
-    setData((prev) => {
-      const next = { ...prev }
-      ;['hector', 'ricardo'].forEach((student) => {
-        const readings = [...next[student].readings]
-        const existing = readings.findIndex((r) => r.reading === readingNum && r.session === sessionNum)
-        if (existing >= 0) {
-          readings[existing] = readingData
-        } else {
-          readings.push(readingData)
-        }
-        next[student] = { ...next[student], readings }
+    setSaving(true)
+    try {
+      const saved = await upsertReading(password, {
+        reading: readingNum,
+        session: sessionNum,
+        title: form.title,
+        text: form.text,
+        idioma: form.idioma,
       })
-      return next
-    })
 
-    setForm(emptyForm)
-    setMessage({ type: 'success', text: '✓ Lectura guardada' })
-    setTimeout(() => setMessage(null), 3000)
+      onDataChange((prev) => {
+        const existing = prev.readings.findIndex((r) => r.id === saved.id)
+        const readings =
+          existing >= 0
+            ? prev.readings.map((r) => (r.id === saved.id ? saved : r))
+            : [...prev.readings, saved]
+        return { ...prev, readings }
+      })
+
+      setForm(emptyForm)
+      setMessage({ type: 'success', text: '✓ Lectura guardada' })
+      setTimeout(() => setMessage(null), 3000)
+    } catch {
+      setMessage({ type: 'error', text: 'Error al guardar. Intenta de nuevo.' })
+    } finally {
+      setSaving(false)
+    }
   }
 
-  const allReadings = [...data.hector.readings].sort(
+  const allReadings = [...data.readings].sort(
     (a, b) => a.reading - b.reading || a.session - b.session,
   )
 
@@ -104,7 +107,9 @@ export default function ReadingsTab({ data, setData }) {
         </div>
 
         <div className="button-row">
-          <button type="button" onClick={saveReading}>Guardar Lectura</button>
+          <button type="button" onClick={saveReading} disabled={saving}>
+            {saving ? 'Guardando...' : 'Guardar Lectura'}
+          </button>
         </div>
         {message && <div className={message.type}>{message.text}</div>}
       </div>
@@ -118,7 +123,7 @@ export default function ReadingsTab({ data, setData }) {
             <p style={{ color: '#999', fontSize: '13px' }}>Sin lecturas guardadas</p>
           ) : (
             allReadings.map((reading) => (
-              <div className="data-item" key={`${reading.reading}-${reading.session}`}>
+              <div className="data-item" key={reading.id}>
                 <div className="data-item-title">
                   Lectura {reading.reading} - Sesión {reading.session}
                 </div>

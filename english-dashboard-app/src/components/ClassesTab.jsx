@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { calcClassPoints } from '../constants'
+import { addClass } from '../api'
 import StarsInput from './StarsInput'
 
 const emptyForm = {
@@ -13,12 +14,13 @@ const emptyForm = {
 
 const emptyStars = { reading: 0, speaking: 0, grammar: 0, vocabulary: 0 }
 
-export default function ClassesTab({ data, setData }) {
+export default function ClassesTab({ password, data, onDataChange }) {
   const [form, setForm] = useState(emptyForm)
   const [stars, setStars] = useState(emptyStars)
   const [message, setMessage] = useState(null)
+  const [saving, setSaving] = useState(false)
 
-  const saveClass = () => {
+  const saveClass = async () => {
     const readingNum = parseInt(form.reading, 10)
     const sessionNum = parseInt(form.session, 10)
 
@@ -27,36 +29,30 @@ export default function ClassesTab({ data, setData }) {
       return
     }
 
-    const classData = {
-      date: new Date().toLocaleDateString('es-ES'),
-      reading: readingNum,
-      session: sessionNum,
-      readingStars: stars.reading || 0,
-      speakingStars: stars.speaking || 0,
-      grammarStars: stars.grammar || 0,
-      vocabularyStars: stars.vocabulary || 0,
-      tasks: [form.task1, form.task2, form.task3],
+    setSaving(true)
+    try {
+      const newClass = await addClass(password, {
+        student: form.student,
+        reading: readingNum,
+        session: sessionNum,
+        readingStars: stars.reading || 0,
+        speakingStars: stars.speaking || 0,
+        grammarStars: stars.grammar || 0,
+        vocabularyStars: stars.vocabulary || 0,
+        tasks: [form.task1, form.task2, form.task3],
+      })
+
+      onDataChange((prev) => ({ ...prev, classes: [...prev.classes, newClass] }))
+
+      setForm(emptyForm)
+      setStars(emptyStars)
+      setMessage({ type: 'success', text: '✓ Clase registrada' })
+      setTimeout(() => setMessage(null), 3000)
+    } catch {
+      setMessage({ type: 'error', text: 'Error al guardar. Intenta de nuevo.' })
+    } finally {
+      setSaving(false)
     }
-
-    setData((prev) => ({
-      ...prev,
-      [form.student]: {
-        ...prev[form.student],
-        classes: [...prev[form.student].classes, classData],
-      },
-    }))
-
-    setForm(emptyForm)
-    setStars(emptyStars)
-    setMessage({ type: 'success', text: '✓ Clase registrada' })
-    setTimeout(() => setMessage(null), 3000)
-  }
-
-  const rows = []
-  for (const student in data) {
-    data[student].classes.forEach((cls, idx) => {
-      rows.push({ student, cls, key: `${student}-${idx}` })
-    })
   }
 
   return (
@@ -154,7 +150,9 @@ export default function ClassesTab({ data, setData }) {
         </div>
 
         <div className="button-row">
-          <button type="button" onClick={saveClass}>Guardar Clase</button>
+          <button type="button" onClick={saveClass} disabled={saving}>
+            {saving ? 'Guardando...' : 'Guardar Clase'}
+          </button>
         </div>
         {message && <div className={message.type}>{message.text}</div>}
       </div>
@@ -164,13 +162,13 @@ export default function ClassesTab({ data, setData }) {
           Historial de Clases
         </h3>
         <div className="data-list">
-          {rows.length === 0 ? (
+          {data.classes.length === 0 ? (
             <p style={{ color: '#999', fontSize: '13px' }}>Sin registros</p>
           ) : (
-            rows.map(({ student, cls, key }) => (
-              <div className="data-item" key={key}>
+            data.classes.map((cls) => (
+              <div className="data-item" key={cls.id}>
                 <div className="data-item-title">
-                  {student === 'hector' ? 'Héctor' : 'Ricardo'} | L{cls.reading}S{cls.session}
+                  {cls.student === 'hector' ? 'Héctor' : 'Ricardo'} | L{cls.reading}S{cls.session}
                 </div>
                 <div className="data-item-text">
                   📖{cls.readingStars} 🎤{cls.speakingStars} 📝{cls.grammarStars} 📚{cls.vocabularyStars} | {calcClassPoints(cls)} pts
