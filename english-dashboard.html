@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Learning Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        /* SELECTOR DE ALUMNO */
+        .student-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .student-button {
+            padding: 20px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: #e77b07;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .student-button:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .student-button.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+        
+        /* DASHBOARD */
+        .dashboard {
+            display: none;
+        }
+        
+        .dashboard.active {
+            display: block;
+        }
+        
+        .student-name {
+            font-size: 24px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .progress-section {
+            margin-bottom: 25px;
+        }
+        
+        .progress-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+        
+        .progress-text {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        /* ESTRELLAS */
+        .stars-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        
+        .stars-label {
+            min-width: 120px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .stars {
+            display: flex;
+            gap: 3px;
+        }
+        
+        .star {
+            font-size: 20px;
+        }
+        
+        .star.filled {
+            color: #FFD700;
+            text-shadow: 0 0 2px rgba(255, 215, 0, 0.5);
+        }
+        
+        .star.empty {
+            color: #ddd;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea15, #764ba215);
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* SECCIÓN LECTURAS */
+        .reading-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .reading-item {
+            background: #f9f9f9;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+        }
+        
+        .reading-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .reading-text {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        
+        .exercises-list {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            padding: 10px;
+            font-size: 12px;
+        }
+        
+        .exercise-item {
+            padding: 8px;
+            margin-bottom: 6px;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+        
+        /* ADMIN PANEL */
+        .admin-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .admin-hidden {
+            display: none;
+        }
+        
+        .admin-header {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        /* TABS */
+        .admin-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .tab-btn {
+            padding: 10px 15px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #999;
+            transition: all 0.3s;
+        }
+        
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: none;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+        }
+        
+        .stars-input {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .star-btn {
+            width: 40px;
+            height: 40px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 18px;
+            transition: all 0.2s;
+        }
+        
+        .star-btn:hover {
+            border-color: #FFD700;
+            background: #fffef0;
+        }
+        
+        .star-btn.selected {
+            background: #FFD700;
+            border-color: #FFD700;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: #ddd;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #ccc;
+        }
+        
+        .button-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .button-row button {
+            flex: 1;
+        }
+        
+        .admin-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.2);
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .admin-toggle:hover {
+            background: rgba(0,0,0,0.3);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .modal input {
+            margin-bottom: 15px;
+        }
+        
+        .error {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .success {
+            color: #27ae60;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .data-list {
+            max-height: 400px;
+            overflow-y: auto;
+            background: #f9f9f9;
+            border-radius: 6px;
+            padding: 10px;
+        }
+        
+        .data-item {
+            background: white;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border-left: 3px solid #667eea;
+            font-size: 12px;
+        }
+        
+        .data-item-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .data-item-text {
+            color: #555;
+            line-height: 1.5;
+        }
+        
+        .close-btn {
+            float: right;
+            background: #ddd;
+            color: #333;
+            padding: 5px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+        }
+        
+        .close-btn:hover {
+            background: #ccc;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🌍 English Learning</h1>
+        <p>Curso de 4 meses • A1 Level</p>
+    </div>
+    
+    <div class="container">
+        <!-- SELECTOR DE ALUMNO -->
+        <div class="card">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <p style="color: #666; font-size: 14px;">Selecciona tu nombre</p>
+            </div>
+            <div class="student-selector" id="studentSelector">
+                <button class="student-button" data-student="hector">👦 Héctor</button>
+                <button class="student-button" data-student="ricardo">👨 Ricardo</button>
+            </div>
+        </div>
+        
+        <!-- DASHBOARD HÉCTOR -->
+        <div id="dashboard-hector" class="dashboard">
+            <div class="card">
+                <div class="student-name">🌈 ¡Hola Héctor!</div>
+                
+                <div class="progress-section">
+                    <div class="progress-label">Progreso del Curso</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-hector" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-text"><span id="progress-text-hector">0</span>% completado</div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="classes-hector">0</div>
+                        <div class="stat-label">Clases completadas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="points-hector">0</div>
+                        <div class="stat-label">🏆 Puntos totales</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <div class="stars-row">
+                        <div class="stars-label">📖 Reading</div>
+                        <div class="stars" id="reading-stars-hector"></div>
+                    </div>
+                    <div class="stars-row">
+                        <div class="stars-label">🎤 Speaking</div>
+                        <div class="stars" id="speaking-stars-hector"></div>
+                    </div>
+                    <div class="stars-row">
+                        <div class="stars-label">📝 Grammar</div>
+                        <div class="stars" id="grammar-stars-hector"></div>
+                    </div>
+                    <div class="stars-row">
+                        <div class="stars-label">📚 Vocabulary</div>
+                        <div class="stars" id="vocabulary-stars-hector"></div>
+                    </div>
+                </div>
+                
+                <!-- SECCIÓN LECTURAS -->
+                <div class="reading-section">
+                    <div class="section-title">📖 Lecturas</div>
+                    <div id="readings-hector" style="font-size: 13px; color: #999;">
+                        Sin lecturas cargadas aún
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- DASHBOARD RICARDO -->
+        <div id="dashboard-ricardo" class="dashboard">
+            <div class="card">
+                <div class="student-name">⚡ Hey Ricardo!</div>
+                
+                <div class="progress-section">
+                    <div class="progress-label">Course Progress</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-ricardo" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-text"><span id="progress-text-ricardo">0</span>% completed</div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="classes-ricardo">0</div>
+                        <div class="stat-label">Sessions completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="points-ricardo">0</div>
+                        <div class="stat-label">Total points</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <div class="stars-row">
+                        <div class="stars-label">READING</div>
+                        <div class="stars" id="reading-stars-ricardo"></div>
+                    </div>
+                    <div class="stars-row">
+                        <div class="stars-label">SPEAKING</div>
+                        <div class="stars" id="speaking-stars-ricardo"></div>
+                    </div>
+                    <div class="stars-row">
+                        <div class="stars-label">GRAMMAR</div>
+                        <div class="stars" id="grammar-stars-ricardo"></div>
+                    </div>
+                    <div class="stars-row">
+                        <div class="stars-label">VOCABULARY</div>
+                        <div class="stars" id="vocabulary-stars-ricardo"></div>
+                    </div>
+                </div>
+                
+                <!-- SECCIÓN LECTURAS -->
+                <div class="reading-section">
+                    <div class="section-title">📖 Readings</div>
+                    <div id="readings-ricardo" style="font-size: 13px; color: #999;">
+                        No readings loaded yet
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ADMIN TOGGLE BUTTON -->
+    <button class="admin-toggle" id="adminToggle">⚙️</button>
+    
+    <!-- MODAL CONTRASEÑA -->
+    <div class="modal" id="passwordModal">
+        <div class="modal-content">
+            <div class="modal-title">Panel de Administración</div>
+            <p style="color: #666; font-size: 13px; margin-bottom: 15px;">Ingresa la contraseña</p>
+            <input type="password" id="passwordInput" placeholder="Contraseña">
+            <div id="passwordError"></div>
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button onclick="checkPassword()" style="flex: 1;">Entrar</button>
+                <button class="btn-secondary" onclick="closePasswordModal()" style="flex: 1;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ADMIN PANEL -->
+    <div class="admin-panel admin-hidden" id="adminPanel">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div class="admin-header">Panel de Administración</div>
+            <button class="btn-secondary" onclick="closeAdminPanel()">Cerrar</button>
+        </div>
+        
+        <!-- TABS -->
+        <div class="admin-tabs">
+            <button class="tab-btn active" onclick="switchTab('clases')">Clases</button>
+            <button class="tab-btn" onclick="switchTab('lecturas')">Lecturas</button>
+            <button class="tab-btn" onclick="switchTab('ejercicios')">Ejercicios</button>
+        </div>
+        
+        <!-- TAB: CLASES -->
+        <div id="tab-clases" class="tab-content active">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 15px; color: #333;">Registrar Clase</h3>
+                    
+                    <div class="form-group">
+                        <label>Alumno</label>
+                        <select id="formStudent">
+                            <option value="">Seleccionar...</option>
+                            <option value="hector">Héctor</option>
+                            <option value="ricardo">Ricardo</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Lectura (1-16)</label>
+                            <input type="number" id="formReading" min="1" max="16" placeholder="Ej: 1">
+                        </div>
+                        <div class="form-group">
+                            <label>Sesión (1-2)</label>
+                            <input type="number" id="formSession" min="1" max="2" placeholder="Ej: 1">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>READING - Estrellas (0-3)</label>
+                        <div class="stars-input" id="readingStarsInput"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>SPEAKING - Estrellas (0-3)</label>
+                        <div class="stars-input" id="speakingStarsInput"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>GRAMMAR - Estrellas (0-3)</label>
+                        <div class="stars-input" id="grammarStarsInput"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>VOCABULARY - Estrellas (0-3)</label>
+                        <div class="stars-input" id="vocabularyStarsInput"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Tareas</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="task1" checked>
+                                <label for="task1" style="margin: 0;">Tarea 1</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="task2" checked>
+                                <label for="task2" style="margin: 0;">Tarea 2</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="task3">
+                                <label for="task3" style="margin: 0;">Tarea 3</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="button-row">
+                        <button onclick="saveClass()">Guardar Clase</button>
+                    </div>
+                    <div id="formMessage"></div>
+                </div>
+                
+                <div>
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 15px; color: #333;">Historial de Clases</h3>
+                    <div class="data-list" id="classHistory">
+                        <p style="color: #999; font-size: 13px;">Cargando historial...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB: LECTURAS -->
+        <div id="tab-lecturas" class="tab-content">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 15px; color: #333;">Agregar/Editar Lectura</h3>
+                    
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label>Lectura (1-16)</label>
+                            <input type="number" id="lecturaNum" min="1" max="16">
+                        </div>
+                        <div class="form-group">
+                            <label>Sesión (1-2)</label>
+                            <input type="number" id="lecturaSession" min="1" max="2">
+                        </div>
+                        <div class="form-group">
+                            <label>Idioma</label>
+                            <select id="lecturaIdioma">
+                                <option value="es">Español</option>
+                                <option value="en">English</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Título de la Lectura</label>
+                        <input type="text" id="lecturaTitle" placeholder="Ej: My Family">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Texto de la Lectura</label>
+                        <textarea id="lecturaText" placeholder="Pega el texto completo de la lectura aquí..."></textarea>
+                    </div>
+                    
+                    <div class="button-row">
+                        <button onclick="saveReading()">Guardar Lectura</button>
+                    </div>
+                    <div id="lecturaMessage"></div>
+                </div>
+                
+                <div>
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 15px; color: #333;">Lecturas Guardadas</h3>
+                    <div class="data-list" id="readingsList">
+                        <p style="color: #999; font-size: 13px;">Sin lecturas guardadas</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB: EJERCICIOS -->
+        <div id="tab-ejercicios" class="tab-content">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 15px; color: #333;">Agregar Ejercicio</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Lectura (1-16)</label>
+                            <input type="number" id="exerciceReading" min="1" max="16">
+                        </div>
+                        <div class="form-group">
+                            <label>Sesión (1-2)</label>
+                            <input type="number" id="exerciceSession" min="1" max="2">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Tipo de Ejercicio</label>
+                        <select id="exerciceType">
+                            <option value="comprehension">Comprensión de lectura</option>
+                            <option value="vocabulary">Vocabulario</option>
+                            <option value="grammar">Gramática</option>
+                            <option value="speaking">Speaking practice</option>
+                            <option value="writing">Escritura</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Descripción/Enunciado del Ejercicio</label>
+                        <textarea id="exerciceDescription" placeholder="Describe el ejercicio o pega el enunciado completo..."></textarea>
+                    </div>
+                    
+                    <div class="button-row">
+                        <button onclick="saveExercise()">Guardar Ejercicio</button>
+                    </div>
+                    <div id="exerciceMessage"></div>
+                </div>
+                
+                <div>
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 15px; color: #333;">Ejercicios Guardados</h3>
+                    <div class="data-list" id="exercisesList">
+                        <p style="color: #999; font-size: 13px;">Sin ejercicios guardados</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const ADMIN_PASSWORD = "marifer2025";
+        const MAX_CLASSES = 32;
+        const MAX_STARS_PER_TYPE = 3;
+        
+        let currentStudent = null;
+        let data = {
+            hector: { classes: [], readings: [], exercises: [] },
+            ricardo: { classes: [], readings: [], exercises: [] }
+        };
+        let starsCounts = {
+            reading: 0,
+            speaking: 0,
+            grammar: 0,
+            vocabulary: 0
+        };
+        
+        // CARGAR DATOS
+        function loadData() {
+            const saved = localStorage.getItem('englishDashboardData');
+            if (saved) {
+                data = JSON.parse(saved);
+            }
+        }
+        
+        // GUARDAR DATOS
+        function saveData() {
+            localStorage.setItem('englishDashboardData', JSON.stringify(data));
+            updateAllDashboards();
+        }
+        
+        // SELECCIONAR ALUMNO
+        document.querySelectorAll('.student-button').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.student-button').forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+                currentStudent = this.dataset.student;
+                document.querySelectorAll('.dashboard').forEach(d => d.classList.remove('active'));
+                document.getElementById(`dashboard-${currentStudent}`).classList.add('active');
+                updateDashboard(currentStudent);
+            });
+        });
+        
+        // ESTRELLAS EN FORMULARIOS
+        function createStarButtons(elementId, callback) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = '';
+            for (let i = 1; i <= 3; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'star-btn';
+                btn.textContent = '⭐';
+                btn.type = 'button';
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    document.querySelectorAll(`#${elementId} .star-btn`).forEach((b, idx) => {
+                        if (idx < i) b.classList.add('selected');
+                        else b.classList.remove('selected');
+                    });
+                    callback(i);
+                });
+                container.appendChild(btn);
+            }
+        }
+        
+        createStarButtons('readingStarsInput', (val) => { starsCounts.reading = val; });
+        createStarButtons('speakingStarsInput', (val) => { starsCounts.speaking = val; });
+        createStarButtons('grammarStarsInput', (val) => { starsCounts.grammar = val; });
+        createStarButtons('vocabularyStarsInput', (val) => { starsCounts.vocabulary = val; });
+        
+        // TABS
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // VERIFICAR CONTRASEÑA
+        function checkPassword() {
+            const pwd = document.getElementById('passwordInput').value;
+            const error = document.getElementById('passwordError');
+            if (pwd === ADMIN_PASSWORD) {
+                document.getElementById('passwordModal').classList.remove('active');
+                document.getElementById('adminPanel').classList.remove('admin-hidden');
+                document.getElementById('passwordInput').value = '';
+                updateClassHistory();
+                updateReadingsList();
+                updateExercisesList();
+            } else {
+                error.innerHTML = '<div class="error">Contraseña incorrecta</div>';
+            }
+        }
+        
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.remove('active');
+            document.getElementById('passwordInput').value = '';
+            document.getElementById('passwordError').innerHTML = '';
+        }
+        
+        document.getElementById('adminToggle').addEventListener('click', function() {
+            document.getElementById('passwordModal').classList.add('active');
+        });
+        
+        function closeAdminPanel() {
+            document.getElementById('adminPanel').classList.add('admin-hidden');
+        }
+        
+        // GUARDAR CLASE
+        function saveClass() {
+            const student = document.getElementById('formStudent').value;
+            const reading = parseInt(document.getElementById('formReading').value);
+            const session = parseInt(document.getElementById('formSession').value);
+            const msg = document.getElementById('formMessage');
+            
+            if (!student || !reading || !session) {
+                msg.innerHTML = '<div class="error">Completa todos los campos</div>';
+                return;
+            }
+            
+            const classData = {
+                date: new Date().toLocaleDateString('es-ES'),
+                reading,
+                session,
+                readingStars: starsCounts.reading || 0,
+                speakingStars: starsCounts.speaking || 0,
+                grammarStars: starsCounts.grammar || 0,
+                vocabularyStars: starsCounts.vocabulary || 0,
+                tasks: [
+                    document.getElementById('task1').checked,
+                    document.getElementById('task2').checked,
+                    document.getElementById('task3').checked
+                ]
+            };
+            
+            data[student].classes.push(classData);
+            saveData();
+            
+            // LIMPIAR
+            document.getElementById('formStudent').value = '';
+            document.getElementById('formReading').value = '';
+            document.getElementById('formSession').value = '';
+            document.getElementById('task1').checked = true;
+            document.getElementById('task2').checked = true;
+            document.getElementById('task3').checked = false;
+            starsCounts = { reading: 0, speaking: 0, grammar: 0, vocabulary: 0 };
+            createStarButtons('readingStarsInput', (val) => { starsCounts.reading = val; });
+            createStarButtons('speakingStarsInput', (val) => { starsCounts.speaking = val; });
+            createStarButtons('grammarStarsInput', (val) => { starsCounts.grammar = val; });
+            createStarButtons('vocabularyStarsInput', (val) => { starsCounts.vocabulary = val; });
+            
+            msg.innerHTML = '<div class="success">✓ Clase registrada</div>';
+            setTimeout(() => { msg.innerHTML = ''; }, 3000);
+            updateClassHistory();
+        }
+        
+        // GUARDAR LECTURA
+        function saveReading() {
+            const reading = parseInt(document.getElementById('lecturaNum').value);
+            const session = parseInt(document.getElementById('lecturaSession').value);
+            const title = document.getElementById('lecturaTitle').value;
+            const text = document.getElementById('lecturaText').value;
+            const idioma = document.getElementById('lecturaIdioma').value;
+            const msg = document.getElementById('lecturaMessage');
+            
+            if (!reading || !session || !title || !text) {
+                msg.innerHTML = '<div class="error">Completa todos los campos</div>';
+                return;
+            }
+            
+            // Guardar en ambos alumnos
+            ['hector', 'ricardo'].forEach(student => {
+                const existing = data[student].readings.findIndex(r => r.reading === reading && r.session === session);
+                const readingData = { reading, session, title, text, idioma };
+                if (existing >= 0) {
+                    data[student].readings[existing] = readingData;
+                } else {
+                    data[student].readings.push(readingData);
+                }
+            });
+            
+            saveData();
+            
+            document.getElementById('lecturaNum').value = '';
+            document.getElementById('lecturaSession').value = '';
+            document.getElementById('lecturaTitle').value = '';
+            document.getElementById('lecturaText').value = '';
+            
+            msg.innerHTML = '<div class="success">✓ Lectura guardada</div>';
+            setTimeout(() => { msg.innerHTML = ''; }, 3000);
+            updateReadingsList();
+        }
+        
+        // GUARDAR EJERCICIO
+        function saveExercise() {
+            const reading = parseInt(document.getElementById('exerciceReading').value);
+            const session = parseInt(document.getElementById('exerciceSession').value);
+            const type = document.getElementById('exerciceType').value;
+            const description = document.getElementById('exerciceDescription').value;
+            const msg = document.getElementById('exerciceMessage');
+            
+            if (!reading || !session || !type || !description) {
+                msg.innerHTML = '<div class="error">Completa todos los campos</div>';
+                return;
+            }
+            
+            // Guardar en ambos alumnos
+            ['hector', 'ricardo'].forEach(student => {
+                data[student].exercises.push({
+                    reading,
+                    session,
+                    type,
+                    description,
+                    date: new Date().toLocaleDateString('es-ES')
+                });
+            });
+            
+            saveData();
+            
+            document.getElementById('exerciceReading').value = '';
+            document.getElementById('exerciceSession').value = '';
+            document.getElementById('exerciceType').value = 'comprehension';
+            document.getElementById('exerciceDescription').value = '';
+            
+            msg.innerHTML = '<div class="success">✓ Ejercicio guardado</div>';
+            setTimeout(() => { msg.innerHTML = ''; }, 3000);
+            updateExercisesList();
+        }
+        
+        // ACTUALIZAR HISTORIAL
+        function updateClassHistory() {
+            let html = '';
+            for (let student in data) {
+                data[student].classes.forEach(cls => {
+                    const totalStars = cls.readingStars + cls.speakingStars + cls.grammarStars + cls.vocabularyStars;
+                    const taskPoints = (cls.tasks[0] ? 10 : -5) + (cls.tasks[1] ? 10 : -5) + (cls.tasks[2] ? 10 : -5);
+                    const totalPoints = totalStars * 10 + taskPoints;
+                    html += `
+                        <div class="data-item">
+                            <div class="data-item-title">${student === 'hector' ? 'Héctor' : 'Ricardo'} | L${cls.reading}S${cls.session}</div>
+                            <div class="data-item-text">
+                                📖${cls.readingStars} 🎤${cls.speakingStars} 📝${cls.grammarStars} 📚${cls.vocabularyStars} | ${totalPoints} pts
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('classHistory').innerHTML = html || '<p style="color: #999; font-size: 13px;">Sin registros</p>';
+        }
+        
+        // ACTUALIZAR LECTURAS
+        function updateReadingsList() {
+            let html = '';
+            const allReadings = [...data.hector.readings].sort((a, b) => a.reading - b.reading || a.session - b.session);
+            allReadings.forEach(reading => {
+                html += `
+                    <div class="data-item">
+                        <div class="data-item-title">Lectura ${reading.reading} - Sesión ${reading.session}</div>
+                        <div class="data-item-text" style="margin-bottom: 8px;">
+                            <strong>${reading.title}</strong><br>
+                            ${reading.text.substring(0, 80)}...
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('readingsList').innerHTML = html || '<p style="color: #999; font-size: 13px;">Sin lecturas</p>';
+        }
+        
+        // ACTUALIZAR EJERCICIOS
+        function updateExercisesList() {
+            let html = '';
+            const allExercises = [...data.hector.exercises].sort((a, b) => a.reading - b.reading || a.session - b.session);
+            allExercises.forEach((exercise, idx) => {
+                html += `
+                    <div class="data-item">
+                        <div class="data-item-title">L${exercise.reading}S${exercise.session} - ${exercise.type}</div>
+                        <div class="data-item-text">
+                            ${exercise.description.substring(0, 70)}...
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('exercisesList').innerHTML = html || '<p style="color: #999; font-size: 13px;">Sin ejercicios</p>';
+        }
+        
+        // ACTUALIZAR DASHBOARD
+        function updateDashboard(student) {
+            const classes = data[student].classes || [];
+            const readings = data[student].readings || [];
+            const exercises = data[student].exercises || [];
+            const totalClasses = classes.length;
+            const completedPercent = Math.round((totalClasses / MAX_CLASSES) * 100);
+            
+            let totalReading = 0, totalSpeaking = 0, totalGrammar = 0, totalVocabulary = 0, totalPoints = 0;
+            
+            classes.forEach(cls => {
+                totalReading += cls.readingStars || 0;
+                totalSpeaking += cls.speakingStars || 0;
+                totalGrammar += cls.grammarStars || 0;
+                totalVocabulary += cls.vocabularyStars || 0;
+                const taskPoints = (cls.tasks[0] ? 10 : -5) + (cls.tasks[1] ? 10 : -5) + (cls.tasks[2] ? 10 : -5);
+                totalPoints += (cls.readingStars + cls.speakingStars + cls.grammarStars + cls.vocabularyStars) * 10 + taskPoints;
+            });
+            
+            document.getElementById(`progress-${student}`).style.width = completedPercent + '%';
+            document.getElementById(`progress-text-${student}`).textContent = completedPercent;
+            document.getElementById(`classes-${student}`).textContent = totalClasses;
+            document.getElementById(`points-${student}`).textContent = Math.max(0, totalPoints);
+            
+            updateStars(`reading-stars-${student}`, totalReading);
+            updateStars(`speaking-stars-${student}`, totalSpeaking);
+            updateStars(`grammar-stars-${student}`, totalGrammar);
+            updateStars(`vocabulary-stars-${student}`, totalVocabulary);
+            
+            // MOSTRAR LECTURAS
+            let readingsHtml = '';
+            readings.forEach(reading => {
+                const relatedExercises = exercises.filter(e => e.reading === reading.reading && e.session === reading.session);
+                readingsHtml += `
+                    <div class="reading-item">
+                        <div class="reading-title">Lectura ${reading.reading} - Sesión ${reading.session}: ${reading.title}</div>
+                        <div class="reading-text">${reading.text}</div>
+                        ${relatedExercises.length > 0 ? `
+                            <div class="exercises-list">
+                                <strong style="color: #333;">Ejercicios:</strong>
+                                ${relatedExercises.map(e => `<div class="exercise-item"><strong>${e.type}:</strong> ${e.description.substring(0, 100)}...</div>`).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+            
+            document.getElementById(`readings-${student}`).innerHTML = readingsHtml || '<p style="color: #999; font-size: 13px;">Sin lecturas cargadas</p>';
+        }
+        
+        function updateStars(elementId, count) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = '';
+            for (let i = 0; i < Math.min(count, 20); i++) {
+                const star = document.createElement('span');
+                star.className = 'star filled';
+                star.textContent = '⭐';
+                container.appendChild(star);
+            }
+        }
+        
+        function updateAllDashboards() {
+            updateDashboard('hector');
+            updateDashboard('ricardo');
+        }
+        
+        loadData();
+        updateAllDashboards();
+    </script>
+</body>
+</html>
