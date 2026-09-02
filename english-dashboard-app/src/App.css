@@ -138,6 +138,21 @@
   color: #ddd;
 }
 
+.stars-count {
+  font-size: 12px;
+  color: #999;
+  margin-left: 4px;
+}
+
+input[type="range"] {
+  padding: 0;
+  cursor: pointer;
+}
+
+input[type="date"] {
+  cursor: pointer;
+}
+
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

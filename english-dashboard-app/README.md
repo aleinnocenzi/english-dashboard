@@ -1,35 +1,38 @@
 # English Learning Dashboard (React)
 
-A React + Vite port of `english-dashboard.html`. Mirrors all of the original functionality:
+A multi-user family dashboard built on **Supabase Auth**:
 
-- Student selector (Héctor / Ricardo), each with their own dashboard (progress bar, completed classes, total points, and star ratings for Reading/Speaking/Grammar/Vocabulary).
-- Readings section per student, showing each saved reading together with any exercises linked to the same Lectura/Sesión.
-- Password-protected admin panel (⚙️ button, default password `marifer2025`, changeable — see below) with three tabs:
-  - **Clases**: register a class (student, lectura, sesión, star ratings, tasks) and view the full class history.
-  - **Lecturas**: add/edit a reading.
-  - **Ejercicios**: add an exercise linked to a lectura/sesión.
+- **Login screen**: pick your name (Ricardo, Leilany, Héctor, Mom, Teacher) and enter your password.
+- **Students** (Ricardo/Leilany/Héctor) see only their own progress: hours completed toward a 600h goal, current level, rewards (⭐ stars, 💎 gems, 💜 purple gems), grades per lesson (Reading/Speaking/Writing/Listening/Attitude + homework), assigned tasks, and shared readings/exercises.
+- **Mom** sees all three children side by side plus a family summary (combined hours, average grade, who's doing best).
+- **Teacher** grades a selected student (5 sliders + homework + comment + lesson hours), assigns/manages tasks, sets each student's level, and manages the shared **Lecturas**/**Ejercicios** content (ejercicios can be edited after creation, not just created).
+- Stars/gems/purple gems are calculated **automatically in Postgres** whenever a grade or task changes — see `supabase/schema_v2.sql`.
 
-Data is persisted in a **Supabase** (Postgres) database instead of `localStorage`, so all 4 of you see the same data from any device.
+Data is persisted in a **Supabase** (Postgres) database, so everyone sees the same data from any device.
 
 ## Architecture
 
 - **Frontend**: static React app (Vite build), hosted for free on **Vercel** (or Netlify/Cloudflare Pages — any static host works).
 - **Database + API**: **Supabase** free tier (Postgres). The frontend talks to Supabase directly using its public "anon" key.
-- **Admin password**: checked **server-side** in Postgres (via a `SECURITY DEFINER` SQL function), not just in the browser. Direct table writes from the browser are blocked by Row Level Security — the only way to write data is through the password-checked functions in `supabase/schema.sql`. This is stricter than the original file, which only had a client-side JS password check.
+- **Auth**: real **Supabase Auth** (email + password), one account per person. The login screen only shows names — each name maps internally to a fixed placeholder email (see step 2 below). Access control is enforced **server-side** via Row Level Security policies keyed on the logged-in user's role (`supabase/schema_v2.sql`), not just hidden in the UI.
 
 Both Supabase and Vercel free tiers comfortably support a handful of users with light traffic — no cost expected for this use case.
 
-## 1. Create the Supabase project (one-time)
+## 1. Create the Supabase project and auth accounts (one-time)
 
-1. Go to [supabase.com](https://supabase.com), sign up (free), and create a new project.
-2. Open **SQL Editor** in the project dashboard, paste the contents of [`supabase/schema.sql`](supabase/schema.sql), and run it. This creates the `classes`, `readings`, `exercises` tables plus the password-protected functions, and seeds the admin password (`marifer2025`).
-3. To change the admin password later, run in the SQL editor:
-   ```sql
-   update app_config set value = 'your-new-password' where key = 'admin_password';
-   ```
+1. Go to [supabase.com](https://supabase.com), sign up (free), and create a new project (or reuse an existing one — this is additive to any prior setup).
+2. Open **Authentication -> Users** and click **Add user** to create 5 accounts, one per person, with these exact emails and any passwords you choose:
+   - `ricardo@family.local`
+   - `leilany@family.local`
+   - `hector@family.local`
+   - `mom@family.local`
+   - `teacher@family.local`
+3. Open **SQL Editor**, paste the contents of [`supabase/schema_v2.sql`](supabase/schema_v2.sql), and run it. This creates the `profiles`/`grades`/`tasks`/`stars`/`rewards` tables, the RLS policies, the automatic rewards-calculation trigger, and — in the last block of the file — links each auth account you just created to its `profiles` row (student/mom/teacher). If you add the accounts after running the file once, just re-run the last block (it's safe to re-run).
 4. Go to **Project Settings -> API** and copy:
    - **Project URL**
    - **anon public** key
+
+The old `supabase/schema.sql` (single shared admin password, 2 hardcoded students) is superseded by this and no longer used — its `classes`/`readings`/`exercises` data is left in place, only `readings`/`exercises` are still used by the app (with their write access now gated by Supabase Auth instead of the old shared password).
 
 ## 2. Configure the app locally
 

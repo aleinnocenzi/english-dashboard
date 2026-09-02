@@ -1,13 +1,21 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { EXERCISE_TYPES } from '../constants'
-import { addExercise } from '../api'
+import { fetchReadingsAndExercises, addExercise, updateExercise } from '../api'
 
 const emptyForm = { reading: '', session: '', type: 'comprehension', description: '' }
 
-export default function ExercisesTab({ password, data, onDataChange }) {
+export default function ExercisesTab() {
+  const [exercises, setExercises] = useState(null)
   const [form, setForm] = useState(emptyForm)
+  const [editingId, setEditingId] = useState(null)
   const [message, setMessage] = useState(null)
   const [saving, setSaving] = useState(false)
+
+  const reload = () => fetchReadingsAndExercises().then((d) => setExercises(d.exercises))
+
+  useEffect(() => {
+    reload()
+  }, [])
 
   const saveExercise = async () => {
     const readingNum = parseInt(form.reading, 10)
@@ -20,18 +28,23 @@ export default function ExercisesTab({ password, data, onDataChange }) {
 
     setSaving(true)
     try {
-      const newExercise = await addExercise(password, {
-        reading: readingNum,
-        session: sessionNum,
-        type: form.type,
-        description: form.description,
-      })
-
-      onDataChange((prev) => ({ ...prev, exercises: [...prev.exercises, newExercise] }))
+      if (editingId) {
+        await updateExercise(editingId, { type: form.type, description: form.description })
+        setMessage({ type: 'success', text: '✓ Ejercicio actualizado' })
+      } else {
+        await addExercise({
+          reading: readingNum,
+          session: sessionNum,
+          type: form.type,
+          description: form.description,
+        })
+        setMessage({ type: 'success', text: '✓ Ejercicio guardado' })
+      }
 
       setForm(emptyForm)
-      setMessage({ type: 'success', text: '✓ Ejercicio guardado' })
+      setEditingId(null)
       setTimeout(() => setMessage(null), 3000)
+      await reload()
     } catch {
       setMessage({ type: 'error', text: 'Error al guardar. Intenta de nuevo.' })
     } finally {
@@ -39,15 +52,30 @@ export default function ExercisesTab({ password, data, onDataChange }) {
     }
   }
 
-  const allExercises = [...data.exercises].sort(
-    (a, b) => a.reading - b.reading || a.session - b.session,
-  )
+  const editExercise = (exercise) => {
+    setEditingId(exercise.id)
+    setForm({
+      reading: String(exercise.reading),
+      session: String(exercise.session),
+      type: exercise.type,
+      description: exercise.description,
+    })
+  }
+
+  const cancelEdit = () => {
+    setEditingId(null)
+    setForm(emptyForm)
+  }
+
+  const allExercises = exercises
+    ? [...exercises].sort((a, b) => a.reading - b.reading || a.session - b.session)
+    : []
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
       <div>
         <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '15px', color: '#333' }}>
-          Agregar Ejercicio
+          {editingId ? 'Editar Ejercicio' : 'Agregar Ejercicio'}
         </h3>
 
         <div className="form-row">
@@ -58,6 +86,7 @@ export default function ExercisesTab({ password, data, onDataChange }) {
               min="1"
               max="16"
               value={form.reading}
+              disabled={Boolean(editingId)}
               onChange={(e) => setForm({ ...form, reading: e.target.value })}
             />
           </div>
@@ -68,6 +97,7 @@ export default function ExercisesTab({ password, data, onDataChange }) {
               min="1"
               max="2"
               value={form.session}
+              disabled={Boolean(editingId)}
               onChange={(e) => setForm({ ...form, session: e.target.value })}
             />
           </div>
@@ -93,22 +123,32 @@ export default function ExercisesTab({ password, data, onDataChange }) {
 
         <div className="button-row">
           <button type="button" onClick={saveExercise} disabled={saving}>
-            {saving ? 'Guardando...' : 'Guardar Ejercicio'}
+            {saving ? 'Guardando...' : editingId ? 'Actualizar Ejercicio' : 'Guardar Ejercicio'}
           </button>
+          {editingId && (
+            <button type="button" className="btn-secondary" onClick={cancelEdit}>
+              Cancelar edición
+            </button>
+          )}
         </div>
         {message && <div className={message.type}>{message.text}</div>}
       </div>
 
       <div>
         <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '15px', color: '#333' }}>
-          Ejercicios Guardados
+          Ejercicios Guardados (clic para editar)
         </h3>
         <div className="data-list">
           {allExercises.length === 0 ? (
             <p style={{ color: '#999', fontSize: '13px' }}>Sin ejercicios guardados</p>
           ) : (
             allExercises.map((exercise) => (
-              <div className="data-item" key={exercise.id}>
+              <div
+                className="data-item"
+                key={exercise.id}
+                style={{ cursor: 'pointer' }}
+                onClick={() => editExercise(exercise)}
+              >
                 <div className="data-item-title">
                   L{exercise.reading}S{exercise.session} - {exercise.type}
                 </div>

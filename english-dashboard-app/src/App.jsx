@@ -1,80 +1,80 @@
 import { useEffect, useState } from 'react'
 import './App.css'
-import { STUDENTS } from './constants'
-import { fetchAllData } from './api'
-import StudentSelector from './components/StudentSelector'
-import Dashboard from './components/Dashboard'
-import PasswordModal from './components/PasswordModal'
-import AdminPanel from './components/AdminPanel'
+import { isSupabaseConfigured } from './supabaseClient'
+import { subscribeToAuth, getSession, fetchMyProfile, signOut } from './auth'
+import Login from './components/Login'
+import StudentDashboard from './components/StudentDashboard'
+import MomDashboard from './components/MomDashboard'
+import TeacherPanel from './components/TeacherPanel'
 
 function App() {
-  const [data, setData] = useState(null)
-  const [loadError, setLoadError] = useState(null)
-  const [currentStudentId, setCurrentStudentId] = useState(null)
-  const [showPasswordModal, setShowPasswordModal] = useState(false)
-  const [adminPassword, setAdminPassword] = useState(null)
+  const [session, setSession] = useState(undefined) // undefined = not checked yet, null = signed out
+  const [profile, setProfile] = useState(null)
+  const [error, setError] = useState(null)
 
   useEffect(() => {
-    fetchAllData()
-      .then(setData)
-      .catch((err) => setLoadError(err.message || 'No se pudo cargar la información'))
+    if (!isSupabaseConfigured) {
+      setError(
+        'Falta configurar Supabase. Copia .env.example a .env.local y define VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY.',
+      )
+      return
+    }
+
+    getSession().then(setSession).catch((err) => setError(err.message))
+    return subscribeToAuth(setSession)
   }, [])
 
-  const currentStudent = STUDENTS.find((s) => s.id === currentStudentId)
+  useEffect(() => {
+    if (!session) {
+      setProfile(null)
+      return
+    }
+    fetchMyProfile()
+      .then(setProfile)
+      .catch((err) => setError(err.message || 'No se pudo cargar el perfil'))
+  }, [session])
 
   return (
     <>
       <div className="header">
         <h1>🌍 English Learning</h1>
-        <p>Curso de 4 meses • A1 Level</p>
+        <p>Curso de 4 meses</p>
       </div>
 
       <div className="container">
-        <StudentSelector currentStudent={currentStudentId} onSelect={setCurrentStudentId} />
-
-        {loadError && (
+        {error && (
           <div className="card">
-            <p className="error">Error al cargar los datos: {loadError}</p>
+            <p className="error">Error: {error}</p>
           </div>
         )}
 
-        {!loadError && !data && (
+        {!error && session === undefined && (
           <div className="card">
             <p style={{ color: '#666', fontSize: '14px' }}>Cargando...</p>
           </div>
         )}
 
-        {data && currentStudent && (
-          <Dashboard
-            student={currentStudent}
-            classes={data.classes}
-            readings={data.readings}
-            exercises={data.exercises}
-          />
+        {!error && session === null && <Login />}
+
+        {!error && session && !profile && (
+          <div className="card">
+            <p style={{ color: '#666', fontSize: '14px' }}>Cargando perfil...</p>
+          </div>
+        )}
+
+        {!error && session && profile && (
+          <>
+            {profile.role === 'student' && <StudentDashboard profile={profile} />}
+            {profile.role === 'mom' && <MomDashboard />}
+            {profile.role === 'teacher' && <TeacherPanel teacherId={profile.id} />}
+          </>
         )}
       </div>
 
-      <button type="button" className="admin-toggle" onClick={() => setShowPasswordModal(true)}>
-        ⚙️
-      </button>
-
-      {showPasswordModal && (
-        <PasswordModal
-          onSuccess={(password) => {
-            setAdminPassword(password)
-            setShowPasswordModal(false)
-          }}
-          onClose={() => setShowPasswordModal(false)}
-        />
-      )}
-
-      {adminPassword && data && (
-        <AdminPanel
-          password={adminPassword}
-          data={data}
-          onDataChange={setData}
-          onClose={() => setAdminPassword(null)}
-        />
+      {session && (
+        <button type="button" className="admin-toggle" onClick={() => signOut()} title="Cerrar sesión">
+          🚪
+        </button>
       )}
     </>
   )

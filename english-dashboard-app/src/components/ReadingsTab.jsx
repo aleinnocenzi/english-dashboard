@@ -1,12 +1,19 @@
-import { useState } from 'react'
-import { upsertReading } from '../api'
+import { useEffect, useState } from 'react'
+import { fetchReadingsAndExercises, upsertReading } from '../api'
 
 const emptyForm = { reading: '', session: '', idioma: 'es', title: '', text: '' }
 
-export default function ReadingsTab({ password, data, onDataChange }) {
+export default function ReadingsTab() {
+  const [readings, setReadings] = useState(null)
   const [form, setForm] = useState(emptyForm)
   const [message, setMessage] = useState(null)
   const [saving, setSaving] = useState(false)
+
+  const reload = () => fetchReadingsAndExercises().then((d) => setReadings(d.readings))
+
+  useEffect(() => {
+    reload()
+  }, [])
 
   const saveReading = async () => {
     const readingNum = parseInt(form.reading, 10)
@@ -19,7 +26,7 @@ export default function ReadingsTab({ password, data, onDataChange }) {
 
     setSaving(true)
     try {
-      const saved = await upsertReading(password, {
+      await upsertReading({
         reading: readingNum,
         session: sessionNum,
         title: form.title,
@@ -27,18 +34,10 @@ export default function ReadingsTab({ password, data, onDataChange }) {
         idioma: form.idioma,
       })
 
-      onDataChange((prev) => {
-        const existing = prev.readings.findIndex((r) => r.id === saved.id)
-        const readings =
-          existing >= 0
-            ? prev.readings.map((r) => (r.id === saved.id ? saved : r))
-            : [...prev.readings, saved]
-        return { ...prev, readings }
-      })
-
       setForm(emptyForm)
       setMessage({ type: 'success', text: '✓ Lectura guardada' })
       setTimeout(() => setMessage(null), 3000)
+      await reload()
     } catch {
       setMessage({ type: 'error', text: 'Error al guardar. Intenta de nuevo.' })
     } finally {
@@ -46,9 +45,19 @@ export default function ReadingsTab({ password, data, onDataChange }) {
     }
   }
 
-  const allReadings = [...data.readings].sort(
-    (a, b) => a.reading - b.reading || a.session - b.session,
-  )
+  const editReading = (reading) => {
+    setForm({
+      reading: String(reading.reading),
+      session: String(reading.session),
+      idioma: reading.idioma,
+      title: reading.title,
+      text: reading.text,
+    })
+  }
+
+  const allReadings = readings
+    ? [...readings].sort((a, b) => a.reading - b.reading || a.session - b.session)
+    : []
 
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
@@ -110,6 +119,9 @@ export default function ReadingsTab({ password, data, onDataChange }) {
           <button type="button" onClick={saveReading} disabled={saving}>
             {saving ? 'Guardando...' : 'Guardar Lectura'}
           </button>
+          <button type="button" className="btn-secondary" onClick={() => setForm(emptyForm)}>
+            Nueva
+          </button>
         </div>
         {message && <div className={message.type}>{message.text}</div>}
       </div>
@@ -123,7 +135,12 @@ export default function ReadingsTab({ password, data, onDataChange }) {
             <p style={{ color: '#999', fontSize: '13px' }}>Sin lecturas guardadas</p>
           ) : (
             allReadings.map((reading) => (
-              <div className="data-item" key={reading.id}>
+              <div
+                className="data-item"
+                key={reading.id}
+                style={{ cursor: 'pointer' }}
+                onClick={() => editReading(reading)}
+              >
                 <div className="data-item-title">
                   Lectura {reading.reading} - Sesión {reading.session}
                 </div>
